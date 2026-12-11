@@ -257,18 +257,24 @@ async function deleteSessionsExcept(db: Queryable, userId: string, keepTokenHash
 // ---------------------------------------------------------------------------
 
 /**
- * 啟動時若 BOOTSTRAP_ADMIN_EMAIL 還沒有帳號，就建立一個啟用中的 admin。帳號已存在則完全不動。
- * 設定不合規定時丟 EnvError（訊息只講變數名，不含值，啟動時會印出原因），讓啟動失敗。
+ * 啟動時若 BOOTSTRAP_ADMIN_EMAIL 還沒有帳號，就建立一個啟用中的 admin。帳號已存在則完全不動
+ * （已停用或不是 admin 也一樣），而且不檢查 BOOTSTRAP_ADMIN_PASSWORD／BOOTSTRAP_ADMIN_NAME。
+ * 需要建立帳號而設定不合規定時丟 EnvError（訊息只講變數名，不含值，啟動時會印出原因），讓啟動失敗。
  */
 export async function ensureBootstrapAdmin(pool: Pool, env: AppEnv): Promise<'created' | 'exists' | 'skipped'> {
   if (env.BOOTSTRAP_ADMIN_EMAIL === null) return 'skipped';
   const email = normalizeEmail(env.BOOTSTRAP_ADMIN_EMAIL);
   if (!isValidEmail(email)) throw new EnvError('BOOTSTRAP_ADMIN_EMAIL 不是合法的 Email');
+
+  // 帳號已存在時這組變數完全沒有作用，所以先查帳號、再檢查姓名與密碼。
+  // 順序反過來的話，「建好帳號後把 BOOTSTRAP_ADMIN_PASSWORD 從環境變數移除」
+  // 這個合理的收尾動作會讓下一次啟動失敗。
+  if (await getUserByEmail(pool, email)) return 'exists';
+
   if (!isValidName(env.BOOTSTRAP_ADMIN_NAME)) throw new EnvError('BOOTSTRAP_ADMIN_NAME 不符合姓名規則');
   const password = env.BOOTSTRAP_ADMIN_PASSWORD;
   if (!isValidPassword(password, email)) throw new EnvError('BOOTSTRAP_ADMIN_PASSWORD 缺少或不符合密碼規則（8 到 128 個字元，且不得與 Email 相同）');
 
-  if (await getUserByEmail(pool, email)) return 'exists';
   const passwordHash = await hashPassword(password);
   const r = await pool.query(
     `INSERT INTO users (email, name, role, password_hash) VALUES ($1, $2, 'admin', $3) ON CONFLICT (email) DO NOTHING`,

@@ -45,6 +45,37 @@ describe('BOOTSTRAP_ADMIN_*', () => {
     expect(await getUserByEmail(pool, 'boot@example.com')).toEqual(before);
   });
 
+  it('帳號已存在時不檢查密碼與姓名：建好帳號後移除 BOOTSTRAP_ADMIN_PASSWORD 仍可啟動', async () => {
+    const first = envWith({ BOOTSTRAP_ADMIN_EMAIL: 'boot@example.com', BOOTSTRAP_ADMIN_PASSWORD: 'boot-pass-fake-1' });
+    expect(await ensureBootstrapAdmin(pool, first)).toBe('created');
+    const before = await getUserByEmail(pool, 'boot@example.com');
+
+    // 上線後的實際操作：改完密碼就把初始密碼從環境變數移除，只留下 email。
+    expect(await ensureBootstrapAdmin(pool, envWith({ BOOTSTRAP_ADMIN_EMAIL: 'boot@example.com' }))).toBe('exists');
+    // 留著但已不合規定的值也一樣沒有作用。
+    expect(await ensureBootstrapAdmin(pool, envWith({ BOOTSTRAP_ADMIN_EMAIL: ' Boot@Example.com ', BOOTSTRAP_ADMIN_PASSWORD: 'short' }))).toBe('exists');
+    expect(
+      await ensureBootstrapAdmin(pool, envWith({ BOOTSTRAP_ADMIN_EMAIL: 'boot@example.com', BOOTSTRAP_ADMIN_NAME: 'x'.repeat(101) })),
+    ).toBe('exists');
+
+    expect(await getUserByEmail(pool, 'boot@example.com')).toEqual(before);
+    expect((await pool.query('SELECT 1 FROM users')).rowCount).toBe(1);
+  });
+
+  it('帳號不存在時，缺少 BOOTSTRAP_ADMIN_PASSWORD 仍然啟動失敗，且不建立帳號', async () => {
+    const err = await ensureBootstrapAdmin(pool, envWith({ BOOTSTRAP_ADMIN_EMAIL: 'boot@example.com' })).catch((e: Error) => e);
+    expect(err).toBeInstanceOf(EnvError);
+    expect((err as Error).message).toContain('BOOTSTRAP_ADMIN_PASSWORD');
+    expect((await pool.query('SELECT 1 FROM users')).rowCount).toBe(0);
+  });
+
+  it('email 不合法時一律啟動失敗，不論帳號是否存在', async () => {
+    const err = await ensureBootstrapAdmin(pool, envWith({ BOOTSTRAP_ADMIN_EMAIL: 'not-an-email' })).catch((e: Error) => e);
+    expect(err).toBeInstanceOf(EnvError);
+    expect((err as Error).message).toContain('BOOTSTRAP_ADMIN_EMAIL');
+    expect((err as Error).message).not.toContain('not-an-email');
+  });
+
   it('重複執行不會建立第二個帳號', async () => {
     const env = envWith({ BOOTSTRAP_ADMIN_EMAIL: 'boot@example.com', BOOTSTRAP_ADMIN_PASSWORD: 'boot-pass-fake-1' });
     await ensureBootstrapAdmin(pool, env);
