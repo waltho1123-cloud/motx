@@ -1,0 +1,28 @@
+# 本機開發用 Postgres（帳密是固定的開發值，只綁在 127.0.0.1）。
+#   docker compose up -d postgres
+# 資料庫 motx 給 npm run dev:server；motx_test 給整合測試（由 init script 建立；
+# 測試的 globalSetup 也會在缺少時補建，所以舊的 volume 不必重建）。
+
+name: motx
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: motx_postgres
+    environment:
+      POSTGRES_DB: motx
+      POSTGRES_USER: motx
+      POSTGRES_PASSWORD: motx_dev
+    ports:
+      - "127.0.0.1:5493:5432"
+    volumes:
+      - motx_pgdata:/var/lib/postgresql/data
+      - ./server/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U motx -d motx"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  motx_pgdata:

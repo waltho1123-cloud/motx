@@ -3,21 +3,16 @@ import { v4 as uuidv4 } from 'uuid';
 import type { AppState, MOT, BrandMessage, Dimension, TAType } from '../types';
 import { MAX_MOTS, MAX_MESSAGES_PER_DIMENSION } from '../types';
 import { AppContext } from './useAppContext';
+import { initialState as emptyState } from './initialState';
 
-const initialState: AppState = {
-  brandName: '',
-  targetAudience: {
-    description: '',
-    type: '小紅',
-  },
-  brandMessages: [],
-  mots: [],
-  x3Canvas: {},
-  x3SelectedMotId: '',
-};
+interface AppProviderProps {
+  children: ReactNode;
+  /** 從伺服器載入的畫布；省略時用空白初始狀態。 */
+  initialState?: AppState;
+}
 
-export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>(initialState);
+export function AppProvider({ children, initialState }: AppProviderProps) {
+  const [state, setState] = useState<AppState>(initialState ?? emptyState);
 
   const setBrandName = useCallback((name: string) => {
     setState((prev) => ({ ...prev, brandName: name }));
