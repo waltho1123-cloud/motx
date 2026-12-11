@@ -78,9 +78,9 @@ motx 原本是靜態網站，記憶體上限設得很小（64 MB）。新版是 
 
 確認：改密碼後用新密碼重新登入成功；用舊的初始密碼登入失敗。
 
-## 步驟 6：開通 Wiwi Hub 登入（2026-12-11 已完成）
+## 步驟 6：開通 Wiwi Hub 登入
 
-兩邊要照這個順序做，Hub 那邊的變更由 Hub 專案處理：
+正式環境已於 2026-12-11 照下面的順序開通，並實測通過。以後重建環境時，兩邊也要照這個順序做；Hub 那邊的變更由 Hub 專案處理：
 
 1. MOTX 先上 `/sso/callback`。沒設 `HUB_JWT_SECRET` 時它回 404，所以可以先部署。
 2. 在 Coolify 的 motx 新增兩個變數（都不帶進建置）：`HUB_JWT_SECRET` 填和 Hub 相同的值（由有權限的人自己貼，前後不能有空白或換行）；`HUB_LOGIN_URL` 填 `https://<hub 網域>/launch/motx-app`。然後重新部署 motx，變數才會生效。
@@ -106,6 +106,6 @@ motx 原本是靜態網站，記憶體上限設得很小（64 MB）。新版是 
 
 ## 步驟 7：回滾
 
-- **整體回滾**：在 Coolify 的 motx 應用，重新部署上一個版本（Deployments 列表中選舊的那一筆，按鈕名稱未確認）。注意：舊版是純靜態網站，沒有登入；資料庫裡的帳號與畫布資料會保留在 Postgres，不會被刪除，再次部署新版即可繼續使用。
-- **只關掉 Hub 登入**：兩邊要一起改。先請 Hub 那邊把 MOTX 這張卡的 SSO 關掉、網址改回 `https://motx.wiwiapps.com`；再在 Coolify 清掉（或刪除）motx 的 `HUB_JWT_SECRET` 和 `HUB_LOGIN_URL`，重新部署或重啟。`/sso/callback` 會回 404，登入頁只剩 Email＋密碼。只清 MOTX 這邊的話，從 Hub 點卡片會落在 404。
+- **整體回滾**：先照下一項請 Hub 那邊把 MOTX 這張卡改回純連結（舊版沒有 `/sso/callback`，不先改的話從 Hub 點卡片會壞）。再在 Coolify 的 motx 應用，重新部署上一個版本（Deployments 列表中選舊的那一筆，按鈕名稱未確認）。注意：舊版是純靜態網站，沒有登入；資料庫裡的帳號與畫布資料會保留在 Postgres，不會被刪除，再次部署新版即可繼續使用。
+- **只關掉 Hub 登入**：兩邊要一起改。先請 Hub 那邊把 MOTX 這張卡的 SSO 關掉、網址改回 `https://motx.wiwiapps.com`（Hub 後台的改法立即生效，但 Hub 下次重啟就會被它自己的程式設定蓋回，要長期關閉得改 Hub 的程式設定）；再在 Coolify 清掉（或刪除）motx 的 `HUB_JWT_SECRET` 和 `HUB_LOGIN_URL`，重新部署或重啟。`/sso/callback` 會回 404，登入頁只剩 Email＋密碼。只清 MOTX 這邊的話，從 Hub 點卡片會落在 404。
 - **有人被鎖在外面**：同一個 Email 連續輸入錯誤密碼 5 次會暫停 15 分鐘（記憶體內計數），重啟容器也會立即清除。
