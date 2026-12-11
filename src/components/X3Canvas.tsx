@@ -1,5 +1,5 @@
 import { Lock, Sparkles, LayoutGrid } from 'lucide-react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../context/useAppContext';
 import { DIMENSION_SLOGANS, COGNITIVE_SYSTEM_LABELS } from '../types';
 import type { AppState, MOT } from '../types';
 

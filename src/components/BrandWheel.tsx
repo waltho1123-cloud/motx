@@ -1,5 +1,5 @@
 import { CircleDot, Sparkles } from 'lucide-react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../context/useAppContext';
 import { DIMENSIONS, DIMENSION_LABELS } from '../types';
 import type { Dimension, MOT } from '../types';
 

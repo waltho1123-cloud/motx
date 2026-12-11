@@ -1,5 +1,5 @@
 import { Trash2, Sparkles } from 'lucide-react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../context/useAppContext';
 import type { MOT } from '../types';
 import {
   DIMENSIONS,

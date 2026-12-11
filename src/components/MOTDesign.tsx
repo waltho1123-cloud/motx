@@ -1,5 +1,5 @@
 import { Plus, Zap } from 'lucide-react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../context/useAppContext';
 import { MAX_MOTS } from '../types';
 import MOTCard from './MOTCard';
 

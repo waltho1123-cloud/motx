@@ -18,7 +18,7 @@ npm run preview     # 預覽 build 產物
 
 - **沒有測試框架，也沒有測試檔**。驗證方式：`npm run build` 通過，再到瀏覽器把三個分頁實際操作一遍。
 - `tsconfig.app.json` 開了 `strict`、`noUnusedLocals`、`noUnusedParameters`。build 會先跑 `tsc -b`，所以未使用的變數或參數會讓 build 失敗（Docker 部署也會一起失敗）。
-- `npm run lint` 目前有 1 個既存錯誤：`src/context/AppContext.tsx` 在同一個檔案匯出 `AppProvider` 和 `useAppContext`，觸發 `react-refresh/only-export-components`。這個錯誤不影響 build。
+- `npm run lint` 目前是乾淨的。ESLint 開了 `react-refresh/only-export-components`：`.tsx` 檔只能匯出元件，hook、常數、context 物件要放在另外的 `.ts` 檔。
 
 ## 架構
 
@@ -31,6 +31,7 @@ npm run preview     # 預覽 build 產物
 ### 狀態
 
 - 所有狀態集中在單一 `AppContext`（`useState`），元件只透過 context 提供的 action 修改狀態。
+- 檔案分成兩個：`src/context/AppContext.tsx` 只放 `AppProvider`（狀態與所有 action 的實作）；`src/context/useAppContext.ts` 放 context 物件、`AppContextValue` 型別和 `useAppContext` hook。新增 action 時兩邊都要改。
 - 資料只存在記憶體裡，**重新整理頁面就會清空**。目前沒有 localStorage、匯出或任何後端。
 
 ### 領域型別（`src/types.ts` 是唯一來源）

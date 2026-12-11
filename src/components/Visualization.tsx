@@ -1,5 +1,5 @@
 import { BarChart3 } from 'lucide-react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../context/useAppContext';
 import BrandWheel from './BrandWheel';
 import StrategyTable from './StrategyTable';
 import X3Canvas from './X3Canvas';

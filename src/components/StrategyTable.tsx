@@ -1,5 +1,5 @@
 import { Trophy, Sparkles, Map } from 'lucide-react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../context/useAppContext';
 import {
   DIMENSIONS,
   DIMENSION_SLOGANS,
