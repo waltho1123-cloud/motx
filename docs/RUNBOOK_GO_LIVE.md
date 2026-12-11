@@ -7,22 +7,22 @@
 ## 步驟 1：在 Coolify 建一個 Postgres 並取得連線字串
 
 1. 打開 Coolify，進入放 motx 應用的那個 Project／Environment。
-2. 新增資源，選 PostgreSQL（版本建議 16 以上；本機開發用 17）。畫面上的按鈕名稱與版本選項：未確認。
-3. 啟動這個資料庫，等狀態變成 Running（健康）。
-4. 在資料庫的設定頁找到「內部連線字串」（Postgres URL（internal）之類的欄位，名稱未確認）。motx 與資料庫在同一個 Coolify 網路時，用內部連線字串即可。
+2. 按 **New Resource**，在 Databases 底下選 **PostgreSQL**（已用 17 與 18 跑過全部測試）。接著選 server 與 destination：**兩個都要和 motx 應用相同**，內部連線才通。
+3. 按 **Start**，等狀態變成 running（healthy）。
+4. 在資料庫的 **General** 頁複製 **Postgres URL (internal)**。不需要開 Public access。
 5. 把連線字串複製起來，下一步會用到。**不要貼進任何文件或聊天室。**
 
 確認：資料庫狀態是 Running，且你手上有一串以 `postgres://` 開頭的連線字串。
 
 ## 步驟 2：在 Coolify 的 motx 應用設定環境變數
 
-1. 進入 motx 應用，打開 Environment Variables（環境變數）頁。
-2. 逐一新增下表的變數。**值由你自己貼上，這份文件不寫值。**
+1. 進入 motx 應用，打開左側選單的 **Environment Variables** 頁。
+2. 按 **Add**，填 Name 與 Value，再按 **Add Variable**；逐一新增下表的變數。**值由你自己貼上，這份文件不寫值。**
 
 | 變數 | 必填 | 用途 |
 |---|---|---|
 | `DATABASE_URL` | 是 | 步驟 1 取得的 Postgres 連線字串。缺少時容器啟動失敗。 |
-| `NODE_ENV` | 是 | 填 `production`。登入 cookie 會加 `Secure`，並要求設定 `APP_ORIGIN`。 |
+| `NODE_ENV` | 否 | **不用設**，映像內已固定為 `production`（登入 cookie 會加 `Secure`，並要求設定 `APP_ORIGIN`）。 |
 | `APP_ORIGIN` | 是 | 對外網址的 origin，例如 `https://motx.wiwiapps.com`（不要結尾斜線、不要路徑）。用來檢查請求的 Origin 標頭。缺少時容器啟動失敗。 |
 | `BOOTSTRAP_ADMIN_EMAIL` | 建議（第一次） | 第一位管理員的 Email。啟動時這個 Email 若還沒有帳號，就建立一個啟用中的 admin。 |
 | `BOOTSTRAP_ADMIN_PASSWORD` | 建議（第一次） | 第一位管理員的初始密碼（8 到 128 個字元，不得與 Email 相同）。 |
@@ -32,15 +32,24 @@
 
 不需要設定 `PORT`（映像內已固定為 80，Coolify 的應用埠維持 80）。`STATIC_DIR` 也不用設。
 
-3. 儲存。若 Coolify 有「Build time」與「Runtime」的選項（未確認），這些變數只需要 Runtime。
+3. 每個變數的 **Build time** 選「Not available during build」（這些值只在執行期需要，不要帶進建置過程），**Runtime** 維持「Available in the container」。新增或修改後要重新部署或重啟才會生效；合併分支觸發的那次部署就會套用。
 
 確認：環境變數頁能看到上表中你要用的每一個鍵（值被遮蔽也沒關係）。
 
-## 步驟 3：順序——先做完 1、2，才把分支合併進 main
+## 步驟 2b：把 motx 的記憶體上限調高
+
+motx 原本是靜態網站，記憶體上限設得很小（64 MB）。新版是 Node 服務，實測：
+
+- 上限 64 MB：平常能跑（閒置約 20 MB），但「多人同時儲存大畫布＋同時登入」時容器會被系統強制終止（exit code 137），當下所有請求失敗。
+- 上限 512 MB：同樣的測試全部成功，記憶體峰值 68 MB。
+
+請在 motx 應用左側選單的 **Resource Limits** 頁，把 Memory 區的 **Memory limit** 改成 `512m`（至少 `256m`），再按 **Save changes**。這個設定同樣是下一次部署才生效（頁面上方會出現「Changes pending」）。
+
+## 步驟 3：順序——先做完 1、2、2b，才把分支合併進 main
 
 合併進 `main` 會自動觸發部署。新版容器沒有 `DATABASE_URL` 或 `APP_ORIGIN` 就會啟動失敗，Coolify 會保留舊版繼續服務或顯示部署失敗（行為未確認）。所以：
 
-1. 確認步驟 1、2 都完成。
+1. 確認步驟 1、2、2b 都完成。
 2. 把 `feat/accounts` 分支合併進 `main`（在 GitHub 的 PR 頁面操作）。
 3. 回到 Coolify 看這次部署的 Logs。成功時會看到 `motx listening on port 80`；第一次若有設 `BOOTSTRAP_ADMIN_*`，還會看到 `bootstrap admin created`。資料庫的資料表由容器啟動時自動建立，不需要手動執行 SQL。
 
