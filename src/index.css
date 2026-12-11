@@ -85,3 +85,15 @@ select.input-glass {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+/* ===== 手機：表單欄位字級至少 16px =====
+   iOS Safari 對字級小於 16px 的欄位會在聚焦時自動放大且不會縮回。
+   這段刻意放在 @layer 之外：未分層的樣式優先於 Tailwind 的分層 utility，
+   所以不論欄位用 text-sm 或其他字級都會被壓過。 */
+@media (max-width: 639.98px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

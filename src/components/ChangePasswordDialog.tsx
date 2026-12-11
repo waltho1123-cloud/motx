@@ -75,14 +75,14 @@ export default function ChangePasswordDialog({ email, onClose, onSuccess }: Prop
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 px-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto bg-slate-900/30 px-4 py-4 backdrop-blur-sm">
       <div
         ref={dialogRef}
         onKeyDown={handleTrapKey}
         role="dialog"
         aria-modal="true"
         aria-labelledby="change-password-title"
-        className="glass-strong neu-raised w-full max-w-md rounded-2xl p-6"
+        className="glass-strong neu-raised m-auto w-full max-w-md rounded-2xl p-6"
       >
         <div className="mb-4 flex items-center gap-2 text-slate-800">
           <KeyRound className="h-5 w-5 text-indigo-500" />

@@ -151,7 +151,7 @@ export default function StrategySetup() {
             return (
               <div
                 key={dim}
-                className={`neu-flat rounded-xl border ${colors.border} ${colors.bg} bg-opacity-50 p-4`}
+                className={`neu-flat min-w-0 rounded-xl border ${colors.border} ${colors.bg} bg-opacity-50 p-4`}
               >
                 <div className="mb-3 flex items-center gap-2">
                   <span className={colors.text}>{DIMENSION_ICONS[dim]}</span>
@@ -175,7 +175,7 @@ export default function StrategySetup() {
                         maxLength={TEXT_LIMITS.messageText}
                         onChange={(e) => updateBrandMessage(msg.id, e.target.value)}
                         placeholder={`第 ${idx + 1} 個品牌訊息`}
-                        className="input-glass flex-1 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
+                        className="input-glass min-w-0 flex-1 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
                       />
                       <button
                         onClick={() => deleteBrandMessage(msg.id)}
