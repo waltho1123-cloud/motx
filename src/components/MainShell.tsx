@@ -82,53 +82,59 @@ export default function MainShell({ user }: { user: User }) {
       {/* 頂部導覽 */}
       <header className="glass-strong sticky top-0 z-30 border-b border-white/30">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1 py-2">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-sm font-black text-white shadow-md">
+          <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 py-2 max-sm:flex-nowrap sm:min-h-16">
+            <div className="flex items-center gap-2 max-sm:min-w-0 sm:shrink-0">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-sm font-black text-white shadow-md">
                 M
               </div>
-              <div>
-                <h1 className="text-base font-bold leading-tight text-slate-800">
+              <div className="min-w-0">
+                <h1 className="truncate whitespace-nowrap text-base max-[360px]:text-sm font-bold leading-tight text-slate-800">
                   MOTX 峰值體驗
                 </h1>
-                <p className="text-[10px] leading-tight text-slate-400">
+                <p className="max-w-[9rem] truncate text-[10px] leading-tight text-slate-500 sm:hidden" title={user.name}>
+                  {user.name}
+                </p>
+                <p className="hidden text-[10px] leading-tight text-slate-400 sm:block">
                   戰略設計畫布系統
                 </p>
               </div>
             </div>
 
-            <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              <span className="flex items-center gap-1 text-slate-600">
-                <UserIcon className="h-4 w-4 text-slate-400" />
-                {user.name}
+            <div className="ml-auto flex min-w-0 items-center justify-end gap-x-2 gap-y-1 text-sm max-sm:shrink-0 sm:gap-x-3">
+              <span className="flex min-w-0 items-center gap-1 text-slate-600 max-sm:hidden" title={user.name}>
+                <UserIcon className="h-4 w-4 shrink-0 text-slate-400" />
+                <span className="max-w-[6rem] truncate sm:max-w-[16rem]">{user.name}</span>
               </span>
 
               <span
                 role="status"
-                className={`flex max-w-md flex-wrap items-center gap-1 text-xs ${
+                className={`flex max-w-full min-w-0 items-center gap-1 text-xs max-sm:shrink-0 max-sm:flex-nowrap sm:max-w-md sm:flex-wrap ${
                   save.status === 'error' ? 'text-red-500' : 'text-slate-500'
                 }`}
               >
                 {save.status === 'saved' && (
                   <>
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                    已儲存
+                    <span className="max-sm:sr-only">已儲存</span>
                   </>
                 )}
                 {save.status === 'saving' && (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    儲存中…
+                    <span className="max-sm:sr-only">儲存中…</span>
                   </>
                 )}
                 {save.status === 'error' && (
                   <>
                     <AlertTriangle className="h-3.5 w-3.5" />
-                    {save.errorMessage ?? '儲存失敗'}
+                    <span className="hidden whitespace-nowrap min-[400px]:inline sm:hidden">儲存失敗</span>
+                    <span className="min-w-0 break-words max-sm:sr-only">
+                      {save.errorMessage ?? '儲存失敗'}
+                    </span>
                     <button
                       type="button"
                       onClick={save.retry}
-                      className="ml-1 rounded-md border border-red-200 bg-white/60 px-2 py-0.5 text-xs font-medium text-red-600 transition hover:bg-white"
+                      className="ml-1 shrink-0 whitespace-nowrap rounded-md border border-red-200 bg-white/60 px-2 py-0.5 text-xs font-medium text-red-600 transition hover:bg-white"
                     >
                       重試
                     </button>
@@ -140,20 +146,24 @@ export default function MainShell({ user }: { user: User }) {
                 <button
                   type="button"
                   onClick={() => setShowPasswordDialog(true)}
-                  className={btnGhost}
+                  aria-label="變更密碼"
+                  title="變更密碼"
+                  className={`${btnGhost} max-sm:h-8 max-sm:w-8 max-sm:shrink-0 max-sm:p-0`}
                 >
                   <KeyRound className="h-3.5 w-3.5" />
-                  變更密碼
+                  <span className="max-sm:hidden">變更密碼</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => void handleLogoutClick()}
                 disabled={loggingOut}
-                className={btnGhost}
+                aria-label="登出"
+                title="登出"
+                className={`${btnGhost} max-sm:h-8 max-sm:w-8 max-sm:shrink-0 max-sm:p-0`}
               >
                 <LogOut className="h-3.5 w-3.5" />
-                登出
+                <span className="max-sm:hidden">登出</span>
               </button>
             </div>
           </div>
@@ -189,7 +199,7 @@ export default function MainShell({ user }: { user: User }) {
           )}
 
           {/* Tab 切換 */}
-          <nav className="flex gap-2 -mb-px">
+          <nav className="flex gap-2 -mb-px max-[860px]:overflow-x-auto max-[860px]:[scrollbar-width:none] max-[860px]:[&::-webkit-scrollbar]:hidden">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = effectiveTab === tab.id;
@@ -197,7 +207,7 @@ export default function MainShell({ user }: { user: User }) {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-sm font-medium transition-all ${
+                  className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-t-xl px-3 py-2.5 text-sm font-medium transition-all sm:px-4 ${
                     isActive
                       ? 'bg-white/60 text-indigo-600 shadow-sm'
                       : 'text-slate-500 hover:bg-white/30 hover:text-slate-700'
@@ -221,6 +231,15 @@ export default function MainShell({ user }: { user: User }) {
 
       {/* 主內容區 */}
       <main className="mx-auto max-w-6xl px-4 py-8">
+        {save.status === 'error' && (
+          <div
+            aria-hidden="true"
+            className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50/80 px-3 py-2 text-sm text-red-600 sm:hidden"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span className="min-w-0 break-words">{save.errorMessage ?? '儲存失敗'}</span>
+          </div>
+        )}
         {effectiveTab === 'strategy' && <StrategySetup />}
         {effectiveTab === 'mot' && <MOTDesign />}
         {effectiveTab === 'viz' && <Visualization />}
@@ -241,7 +260,7 @@ export default function MainShell({ user }: { user: User }) {
       {toast && (
         <div
           role="status"
-          className="glass-strong neu-raised fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-emerald-600"
+          className="glass-strong neu-raised fixed inset-x-4 bottom-4 z-50 flex items-center gap-2 break-words rounded-xl px-4 py-3 text-sm font-medium text-emerald-600 sm:inset-x-auto sm:bottom-6 sm:right-6"
         >
           <CheckCircle2 className="h-4 w-4" />
           {toast}

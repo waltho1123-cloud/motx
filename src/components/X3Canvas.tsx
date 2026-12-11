@@ -166,12 +166,12 @@ export default function X3Canvas() {
 
       {/* 峰值 MOT 選擇器 */}
       {peakMots.length > 1 && (
-        <div className="mb-4 flex items-center gap-2 text-sm">
+        <div className="mb-4 flex w-full max-w-full flex-wrap items-center gap-2 text-sm sm:w-auto">
           <span className="text-slate-500">選擇 TOP 1 MOT：</span>
           <select
             value={selectedMot.id}
             onChange={(e) => setX3SelectedMotId(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           >
             {peakMots.map((m, i) => (
               <option key={m.id} value={m.id}>
@@ -194,6 +194,7 @@ export default function X3Canvas() {
       </div>
 
       {/* 28 格畫布 */}
+      <p className="mb-2 self-start text-xs text-slate-400 min-[960px]:hidden">可左右滑動查看完整內容</p>
       <div className="w-full overflow-x-auto">
         <div className="min-w-[900px] overflow-hidden rounded-2xl glass neu-raised">
           {/* Header */}

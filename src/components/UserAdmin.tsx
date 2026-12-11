@@ -189,115 +189,118 @@ export default function UserAdmin() {
         )}
 
         {users !== null && (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200/70 text-xs text-slate-500">
-                  <th className="px-3 py-2 font-medium">姓名</th>
-                  <th className="px-3 py-2 font-medium">Email</th>
-                  <th className="px-3 py-2 font-medium">角色</th>
-                  <th className="px-3 py-2 font-medium">狀態</th>
-                  <th className="px-3 py-2 font-medium">登入方式</th>
-                  <th className="px-3 py-2 font-medium">最後登入</th>
-                  <th className="px-3 py-2 font-medium">操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user) => {
-                  const isSelf = user.id === selfId;
-                  const active = panel?.userId === user.id ? panel.mode : null;
-                  return (
-                    <Fragment key={user.id}>
-                      <tr className="border-b border-slate-100/70 align-top">
-                        <td className="px-3 py-2.5 font-medium text-slate-800">
-                          {user.name}
-                          {isSelf && (
-                            <span className="ml-2 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-600">
-                              你
+          <>
+            <p className="mb-2 text-xs text-slate-400 min-[960px]:hidden">可左右滑動查看完整內容</p>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200/70 text-xs text-slate-500">
+                    <th className="min-w-[8rem] px-3 py-2 font-medium">姓名</th>
+                    <th className="px-3 py-2 font-medium">Email</th>
+                    <th className="px-3 py-2 font-medium">角色</th>
+                    <th className="px-3 py-2 font-medium">狀態</th>
+                    <th className="px-3 py-2 font-medium">登入方式</th>
+                    <th className="px-3 py-2 font-medium">最後登入</th>
+                    <th className="px-3 py-2 font-medium">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((user) => {
+                    const isSelf = user.id === selfId;
+                    const active = panel?.userId === user.id ? panel.mode : null;
+                    return (
+                      <Fragment key={user.id}>
+                        <tr className="border-b border-slate-100/70 align-top">
+                          <td className="min-w-[8rem] px-3 py-2.5 font-medium text-slate-800">
+                            {user.name}
+                            {isSelf && (
+                              <span className="ml-2 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-600">
+                                你
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 text-slate-600">{user.email}</td>
+                          <td className="px-3 py-2.5">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                                user.role === 'admin'
+                                  ? 'bg-amber-500/10 text-amber-600'
+                                  : 'bg-slate-500/10 text-slate-600'
+                              }`}
+                            >
+                              {user.role === 'admin' ? '管理員' : '一般使用者'}
                             </span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-600">{user.email}</td>
-                        <td className="px-3 py-2.5">
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                              user.role === 'admin'
-                                ? 'bg-amber-500/10 text-amber-600'
-                                : 'bg-slate-500/10 text-slate-600'
-                            }`}
-                          >
-                            {user.role === 'admin' ? '管理員' : '一般使用者'}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                              user.isActive
-                                ? 'bg-emerald-500/10 text-emerald-600'
-                                : 'bg-red-500/10 text-red-500'
-                            }`}
-                          >
-                            {user.isActive ? '啟用' : '停用'}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-600">
-                          {user.hasPassword ? '有密碼' : '僅 Wiwi Hub'}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-500">{formatTime(user.lastLoginAt)}</td>
-                        <td className="px-3 py-2.5">
-                          <div className="flex flex-wrap gap-1.5">
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => openPanel(user.id, 'edit')}
-                              className={btnGhost}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                                user.isActive
+                                  ? 'bg-emerald-500/10 text-emerald-600'
+                                  : 'bg-red-500/10 text-red-500'
+                              }`}
                             >
-                              編輯
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => openPanel(user.id, 'password')}
-                              className={btnGhost}
-                            >
-                              {user.hasPassword ? '重設密碼' : '設定密碼'}
-                            </button>
-                            {user.hasPassword && !isSelf && (
+                              {user.isActive ? '啟用' : '停用'}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2.5 text-slate-600">
+                            {user.hasPassword ? '有密碼' : '僅 Wiwi Hub'}
+                          </td>
+                          <td className="px-3 py-2.5 text-slate-500">{formatTime(user.lastLoginAt)}</td>
+                          <td className="px-3 py-2.5">
+                            <div className="flex flex-wrap gap-1.5">
                               <button
                                 type="button"
                                 disabled={busy}
-                                onClick={() => openPanel(user.id, 'removePassword')}
+                                onClick={() => openPanel(user.id, 'edit')}
                                 className={btnGhost}
                               >
-                                移除密碼
+                                編輯
                               </button>
-                            )}
-                            {!isSelf && (
                               <button
                                 type="button"
                                 disabled={busy}
-                                onClick={() => openPanel(user.id, 'delete')}
-                                className={`${btnGhost} text-red-500 hover:text-red-600`}
+                                onClick={() => openPanel(user.id, 'password')}
+                                className={btnGhost}
                               >
-                                刪除
+                                {user.hasPassword ? '重設密碼' : '設定密碼'}
                               </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                      {active && (
-                        <tr className="border-b border-slate-100/70 bg-white/40">
-                          <td colSpan={7} className="px-4 py-4">
-                            {renderPanel(user, active)}
+                              {user.hasPassword && !isSelf && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => openPanel(user.id, 'removePassword')}
+                                  className={btnGhost}
+                                >
+                                  移除密碼
+                                </button>
+                              )}
+                              {!isSelf && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => openPanel(user.id, 'delete')}
+                                  className={`${btnGhost} text-red-500 hover:text-red-600`}
+                                >
+                                  刪除
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        {active && (
+                          <tr className="border-b border-slate-100/70 bg-white/40">
+                            <td colSpan={7} className="px-4 py-4">
+                              {renderPanel(user, active)}
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>

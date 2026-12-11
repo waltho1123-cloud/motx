@@ -45,6 +45,7 @@ export default function StrategyTable() {
         MOT 品牌輪落地戰略表
       </h3>
 
+      <p className="mb-2 self-start text-xs text-slate-400 min-[960px]:hidden">可左右滑動查看完整內容</p>
       <div className="w-full overflow-x-auto">
         <div className="min-w-[780px] glass neu-raised rounded-2xl overflow-hidden">
 
