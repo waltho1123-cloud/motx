@@ -2,5 +2,11 @@
 node_modules
 dist
 dist-ssr
+server/dist
+.env
+.env.*
+!.env.example
 *.local
+*.log
 .DS_Store
+docker-compose.yml

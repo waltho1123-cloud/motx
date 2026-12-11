@@ -94,3 +94,6 @@ export interface AppState {
   x3Canvas: Record<number, string>; // cell number → user input text
   x3SelectedMotId: string;          // which peak MOT the X3 canvas targets
 }
+
+/** 文字欄位長度上限（後端以 code point 計並用同一組數字驗證；前端的 maxLength 以 UTF-16 單位計，只會更嚴）。 */
+export const TEXT_LIMITS = { brandName: 200, taDescription: 2000, messageText: 500, motText: 2000, x3Cell: 5000 } as const;
