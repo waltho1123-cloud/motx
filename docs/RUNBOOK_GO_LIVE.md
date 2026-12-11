@@ -78,12 +78,23 @@ motx 原本是靜態網站，記憶體上限設得很小（64 MB）。新版是 
 
 確認：改密碼後用新密碼重新登入成功；用舊的初始密碼登入失敗。
 
-## 步驟 6：Wiwi Hub 那邊要做的事（由 Hub 專案另外處理，本 repo 不做）
+## 步驟 6：開通 Wiwi Hub 登入
 
-1. 在 Wiwi Hub 的 seed 設定中，把 `motx-app` 的 `url` 改成 `https://motx.wiwiapps.com/sso/callback`，並設定 `ssoEnabled: true`。
-2. Hub 與 MOTX 的 `HUB_JWT_SECRET` 必須是同一個值。
-3. 重要：**Hub 使用者的 Email 必須和 MOTX 帳號的 Email 相同**（不分大小寫、前後空白會被去掉）。MOTX **不會**自動建立帳號：Hub 登入時找不到對應的啟用中帳號，會回到登入頁並顯示「這個 Email 在 MOTX 沒有啟用中的帳號，請聯絡管理員。」所以要先在 MOTX 的「使用者管理」建好同仁帳號（可以不設密碼，這樣只能從 Hub 登入）。
-4. 完成後，從 Hub 點進 MOTX，應該直接進到畫布。
+正式環境已於 2026-12-11 照下面的順序開通，並實測通過。以後重建環境時，兩邊也要照這個順序做；Hub 那邊的變更由 Hub 專案處理：
+
+1. MOTX 先上 `/sso/callback`。沒設 `HUB_JWT_SECRET` 時它回 404，所以可以先部署。
+2. 在 Coolify 的 motx 新增兩個變數（都不帶進建置）：`HUB_JWT_SECRET` 填和 Hub 相同的值（由有權限的人自己貼，前後不能有空白或換行）；`HUB_LOGIN_URL` 填 `https://<hub 網域>/launch/motx-app`。然後重新部署 motx，變數才會生效。
+3. 用步驟 4 第 3 項確認：壞票打 `/sso/callback` 由 `404` 變成 `302`、`Location: /?sso=invalid`。登入頁會出現「用 Wiwi Hub 登入」。
+4. 確認之後，Hub 才把 `motx-app` 這張卡的網址改成 `https://motx.wiwiapps.com/sso/callback` 並開啟 SSO。順序反過來的話，點卡片會落在 404。
+5. 從 Hub 登入、點 MOTX 卡片，應該不用輸入密碼就直接進到畫布。
+
+### 讓同仁從 Hub 進 MOTX
+
+兩邊都要開好：
+
+- **MOTX**：在「使用者管理」用**和 Hub 相同的 Email** 建帳號（不分大小寫、前後空白會被去掉）。可以不設密碼，這樣只能從 Hub 登入。MOTX **不會**自動建立帳號：找不到對應的啟用中帳號時，會回到登入頁並顯示「這個 Email 在 MOTX 沒有啟用中的帳號，請聯絡管理員。」
+- **Hub**：在 Hub 後台給這個人 MOTX 這張卡的權限。
+- 角色（管理員或一般使用者）以 MOTX 自己的設定為準，不看這個人在 Hub 的角色。
 
 ## 上線前要知道的限制與建議
 
@@ -95,6 +106,6 @@ motx 原本是靜態網站，記憶體上限設得很小（64 MB）。新版是 
 
 ## 步驟 7：回滾
 
-- **整體回滾**：在 Coolify 的 motx 應用，重新部署上一個版本（Deployments 列表中選舊的那一筆，按鈕名稱未確認）。注意：舊版是純靜態網站，沒有登入；資料庫裡的帳號與畫布資料會保留在 Postgres，不會被刪除，再次部署新版即可繼續使用。
-- **只關掉 Hub 登入**：在 Coolify 清掉（或刪除）`HUB_JWT_SECRET`，重新部署或重啟。`/sso/callback` 會回 404，登入頁只剩 Email＋密碼。
+- **整體回滾**：先照下一項請 Hub 那邊把 MOTX 這張卡改回純連結（舊版沒有 `/sso/callback`，不先改的話從 Hub 點卡片會壞）。再在 Coolify 的 motx 應用，重新部署上一個版本（Deployments 列表中選舊的那一筆，按鈕名稱未確認）。注意：舊版是純靜態網站，沒有登入；資料庫裡的帳號與畫布資料會保留在 Postgres，不會被刪除，再次部署新版即可繼續使用。
+- **只關掉 Hub 登入**：兩邊要一起改。先請 Hub 那邊把 MOTX 這張卡的 SSO 關掉、網址改回 `https://motx.wiwiapps.com`（Hub 後台的改法立即生效，但 Hub 下次重啟就會被它自己的程式設定蓋回，要長期關閉得改 Hub 的程式設定）；再在 Coolify 清掉（或刪除）motx 的 `HUB_JWT_SECRET` 和 `HUB_LOGIN_URL`，重新部署或重啟。`/sso/callback` 會回 404，登入頁只剩 Email＋密碼。只清 MOTX 這邊的話，從 Hub 點卡片會落在 404。
 - **有人被鎖在外面**：同一個 Email 連續輸入錯誤密碼 5 次會暫停 15 分鐘（記憶體內計數），重啟容器也會立即清除。
