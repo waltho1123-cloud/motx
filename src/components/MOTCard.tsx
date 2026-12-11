@@ -10,6 +10,7 @@ import {
   EMOTIONAL_MOTIVES,
   GROWTH_TYPES,
   GROWTH_TYPE_LABELS,
+  TEXT_LIMITS,
 } from '../types';
 
 interface Props {
@@ -159,6 +160,7 @@ export default function MOTCard({ mot, index }: Props) {
             </label>
             <textarea
               value={mot.elementWho}
+              maxLength={TEXT_LIMITS.motText}
               onChange={(e) => update({ elementWho: e.target.value })}
               placeholder="目標對象是誰？"
               rows={2}
@@ -171,6 +173,7 @@ export default function MOTCard({ mot, index }: Props) {
             </label>
             <textarea
               value={mot.elementContext}
+              maxLength={TEXT_LIMITS.motText}
               onChange={(e) => update({ elementContext: e.target.value })}
               placeholder="發生在什麼場景？"
               rows={2}
@@ -183,6 +186,7 @@ export default function MOTCard({ mot, index }: Props) {
             </label>
             <textarea
               value={mot.elementFeeling}
+              maxLength={TEXT_LIMITS.motText}
               onChange={(e) => update({ elementFeeling: e.target.value })}
               placeholder="顧客的情緒感受？"
               rows={2}

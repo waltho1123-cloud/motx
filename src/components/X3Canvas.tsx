@@ -1,6 +1,6 @@
 import { Lock, Sparkles, LayoutGrid } from 'lucide-react';
 import { useAppContext } from '../context/useAppContext';
-import { DIMENSION_SLOGANS, COGNITIVE_SYSTEM_LABELS } from '../types';
+import { DIMENSION_SLOGANS, COGNITIVE_SYSTEM_LABELS, TEXT_LIMITS } from '../types';
 import type { AppState, MOT } from '../types';
 
 // ===== 28 格定義 =====
@@ -114,6 +114,7 @@ function Cell({
       ) : (
         <textarea
           value={value}
+          maxLength={TEXT_LIMITS.x3Cell}
           onChange={(e) => onChange(e.target.value)}
           placeholder="填寫..."
           className="input-glass flex-1 resize-none rounded-md px-2 py-1.5 text-xs text-slate-700 placeholder:text-slate-300"

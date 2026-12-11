@@ -16,6 +16,7 @@ import {
   DIMENSIONS,
   DIMENSION_LABELS,
   MAX_MESSAGES_PER_DIMENSION,
+  TEXT_LIMITS,
 } from '../types';
 import type { Dimension } from '../types';
 import type { ReactNode } from 'react';
@@ -61,6 +62,7 @@ export default function StrategySetup() {
           <input
             type="text"
             value={state.brandName}
+            maxLength={TEXT_LIMITS.brandName}
             onChange={(e) => setBrandName(e.target.value)}
             placeholder="輸入品牌名稱"
             className="input-glass w-full rounded-lg px-4 py-2.5 text-slate-800 placeholder:text-slate-400"
@@ -85,6 +87,7 @@ export default function StrategySetup() {
           <input
             type="text"
             value={state.targetAudience.description}
+            maxLength={TEXT_LIMITS.taDescription}
             onChange={(e) => setTADescription(e.target.value)}
             placeholder="例：30-40 歲都市高知女性、注重生活品質"
             className="input-glass w-full rounded-lg px-4 py-2.5 text-slate-800 placeholder:text-slate-400"
@@ -169,6 +172,7 @@ export default function StrategySetup() {
                       <input
                         type="text"
                         value={msg.text}
+                        maxLength={TEXT_LIMITS.messageText}
                         onChange={(e) => updateBrandMessage(msg.id, e.target.value)}
                         placeholder={`第 ${idx + 1} 個品牌訊息`}
                         className="input-glass flex-1 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
