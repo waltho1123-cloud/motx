@@ -22,7 +22,7 @@
 | `PORT` | 否 | 預設 8787；Docker 映像內設為 80。 |
 | `NODE_ENV` | 否 | `production` 時 cookie 改用 `__Host-motx_session`（帶 `Secure`），且 `APP_ORIGIN` 必填。 |
 | `APP_ORIGIN` | production 必填 | 對外網址的 origin，例如 `https://motx.wiwiapps.com`。用於 Origin 檢查。 |
-| `BOOTSTRAP_ADMIN_EMAIL`、`BOOTSTRAP_ADMIN_PASSWORD`、`BOOTSTRAP_ADMIN_NAME` | 否 | 啟動時若這個 email 還沒有帳號，就建立一個啟用中的 admin。帳號已存在則**完全不動**（不重設密碼、不改角色）。name 預設「管理員」。 |
+| `BOOTSTRAP_ADMIN_EMAIL`、`BOOTSTRAP_ADMIN_PASSWORD`、`BOOTSTRAP_ADMIN_NAME` | 否 | 啟動時若這個 email 還沒有帳號，就建立一個啟用中的 admin。帳號已存在則**完全不動**（不重設密碼、不改角色；已停用或被降級的帳號也不會被恢復），而且不檢查 `BOOTSTRAP_ADMIN_PASSWORD`／`BOOTSTRAP_ADMIN_NAME`，所以帳號建好後可以把它們移除。帳號不存在而密碼缺少或不合規定時啟動失敗；email 不合法時一律啟動失敗。name 預設「管理員」。 |
 | `HUB_JWT_SECRET` | 否 | 與 Wiwi Hub 相同的密鑰。未設、空白、或前後帶空白／換行一律視同未設，此時 `/sso/callback` 回 404。 |
 | `HUB_LOGIN_URL` | 否 | Hub 啟動 MOTX 的網址（`https://<hub>/launch/motx-app`）。有設才在登入頁顯示「用 Wiwi Hub 登入」。 |
 
