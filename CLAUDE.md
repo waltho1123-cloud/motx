@@ -112,6 +112,7 @@ npx vitest run -t "last_admin"                     # 只跑名稱符合的案例
 ## 部署
 
 - `deploy/coolify/Dockerfile`：用 Node 22 建置前後端，執行期映像只有 `dist/` 和打包好的 `server.cjs`（沒有 `node_modules`），以非 root 身分在 port 80 執行，健康檢查打 `/healthz`。對應的 Coolify 應用是 `motx`（見 `~/Developer/REGISTRY.md`）；push 到 `main` 會自動部署。
+- **進 `main` 之前一律先問使用者**：合併 PR 或直接 push 到 `main`，都要先取得使用者當次的同意，上一次的同意不沿用到下一次。原因是 `main` 一有新 commit 就會自動部署到正式環境。Coolify 只跟 `main`，推功能分支和開 PR 不會觸發部署。
 - 後端的相依套件全部由 esbuild 打包進 `server.cjs`（只排除 `pg-native`）。新增含原生模組或動態 `require` 的套件時，`npm run build` 通過不代表映像能啟動，要用下面的本機映像實測。
 - 執行期**必須**有 `DATABASE_URL`；`NODE_ENV=production` 時還必須有 `APP_ORIGIN`，缺了會啟動失敗。完整清單在 `.env.example` 和 `docs/accounts-design.md` §2。
 - 本機測試映像檔：`docker build -f deploy/coolify/Dockerfile -t motx .`，執行時要給 `-e DATABASE_URL=... -e APP_ORIGIN=http://localhost:8080`（見 Dockerfile 開頭的註解）。
