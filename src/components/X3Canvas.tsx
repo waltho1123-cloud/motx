@@ -3,7 +3,7 @@ import { useAppContext } from '../context/useAppContext';
 import { DIMENSION_SLOGANS, COGNITIVE_SYSTEM_LABELS, TEXT_LIMITS } from '../types';
 import type { AppState, MOT } from '../types';
 
-// ===== 28 格定義 =====
+// ===== 26 格定義 =====
 // gridArea: "row-start / col-start / row-end / col-end" (1-indexed)
 
 interface CellDef {
@@ -193,7 +193,7 @@ export default function X3Canvas() {
         </div>
       </div>
 
-      {/* 28 格畫布 */}
+      {/* 26 格畫布 */}
       <p className="mb-2 self-start text-xs text-slate-400 min-[960px]:hidden">可左右滑動查看完整內容</p>
       <div className="w-full overflow-x-auto">
         <div className="min-w-[900px] overflow-hidden rounded-2xl glass neu-raised">
