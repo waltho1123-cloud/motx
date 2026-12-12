@@ -80,7 +80,7 @@ npx vitest run -t "last_admin"                     # 只跑名稱符合的案例
   - `gridArea`：CSS grid 座標。
   - `autoFill(state, mot)`（選填）：有這個函式的格子是唯讀的，內容由 MOT 和戰略資料推導。
 - 沒有 `autoFill` 的格子是手填格，內容存在 `state.x3Canvas[num]`。**`x3Canvas` 不分 MOT**：切換選中的峰值 MOT 時，手填內容不會跟著換。
-- 後端對畫布的硬限制（`server/src/canvas.ts`）：`x3Canvas` 的 key 必須是 1 到 26 的整數，所有 id 必須符合 `[A-Za-z0-9-]{1,64}`。`CELLS` 目前的最大格號正好是 26（程式註解寫的「28 格」不準）；要新增第 27 格，或把 id 改成別種格式，必須同時改後端，否則整份畫布會被 `invalid_state` 拒絕。
+- 後端對畫布的硬限制（`server/src/canvas.ts`）：`x3Canvas` 的 key 必須是 1 到 26 的整數，所有 id 必須符合 `[A-Za-z0-9-]{1,64}`。`CELLS` 目前的最大格號正好是 26；要新增第 27 格，或把 id 改成別種格式，必須同時改後端，否則整份畫布會被 `invalid_state` 拒絕。
 
 ### 樣式
 
